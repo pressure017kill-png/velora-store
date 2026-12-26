@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELORA Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5f0;color:#191916;font-family:Arial,sans-serif}
+header{background:#191916;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:26px;letter-spacing:4px}
+main{max-width:850px;margin:35px auto;padding:0 18px}
+.card{background:white;padding:24px;margin-bottom:22px;border:1px solid #e7e5dc}
+h2{font-family:Georgia,serif;font-weight:400}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #ddd;background:white;font:inherit}
+button{padding:13px 18px;background:#191916;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5}
+label{font-size:13px}
+.product{display:flex;gap:14px;align-items:center;border-bottom:1px solid #eee;padding:14px 0}
+.product img{width:65px;height:70px;object-fit:cover;background:#eee}
+.product-info{flex:1;font-size:13px;line-height:1.6}
+.delete{background:#8d2929;padding:9px 12px}
+#dashboard,#login{display:none}
+#message{font-size:13px;margin:12px 0;white-space:pre-wrap}
+.muted{color:#777;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">VELORA</div>
+<button id="logout" style="display:none">LOG OUT</button>
+</header>
+
+<main>
+<section id="login" class="card">
+<h2>Admin Login</h2>
+<p class="muted">Sign in with your authorized store administrator account.</p>
+<label>Email address</label>
+<input id="email" type="email" autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">LOG IN</button>
+<div id="loginMessage"></div>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<h2>Add a product</h2>
+<form id="productForm">
+<label>Product name</label>
+<input id="name" required maxlength="100">
+
+<label>Description</label>
+<textarea id="description" rows="3"></textarea>
+
+<label>Category</label>
+<select id="category" required>
+<option value="">Choose category</option>
+<option>Fashion</option>
+<option>Electronics</option>
+<option>Shoes</option>
+<option>Accessories</option>
+<option>Beauty</option>
+<option>Home</option>
+</select>
+
+<label>Price (₦)</label>
+<input id="price" type="number" min="0" step="0.01" required>
+
+<label>Available stock</label>
+<input id="stock" type="number" min="0" step="1" required>
+
+<label>Product picture</label>
+<input id="image" type="file" accept="image/*" required>
+
+<button id="saveBtn" type="submit">SAVE PRODUCT</button>
+<div id="message"></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Store products</h2>
+<div id="productList" class="muted">Loading products...</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://duibcnuazhdfsqsvwcqx.supabase.co";
+
+// Paste your existing Supabase Publishable key between these quotes.
+const SUPABASE_KEY = "sb_publishable_D6yTrIic4YAM5C_TjfBZ3w_5pHvV8II";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginSection = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const logoutButton = document.getElementById("logout");
+
+function showMessage(id, message) {
+  document.getElementById(id).textContent = message;
+}
+
+async function checkAdmin() {
+  const { data: { user } } = await client.auth.getUser();
+
+  if (!user) {
+    loginSection.style.display = "block";
+    dashboard.style.display = "none";
+    logoutButton.style.display = "none";
+    return;
+  }
+
+  const { data, error } = await client
+    .from("store_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await client.auth.signOut();
+    loginSection.style.display = "block";
+    dashboard.style.display = "none";
+    showMessage("loginMessage", "This account is not authorized as a store administrator.");
+    return;
+  }
+
+  loginSection.style.display = "none";
+  dashboard.style.display = "block";
+  logoutButton.style.display = "block";
+  loadProducts();
+}
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  showMessage("loginMessage", "Signing in...");
+
+  const { error } = await client.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    showMessage("loginMessage", error.message);
+    return;
+  }
+
+  await checkAdmin();
+});
+
+logoutButton.addEventListener("click", async () => {
+  await client.auth.signOut();
+  location.reload();
+});
+
+async function loadProducts() {
+  const list = document.getElementById("productList");
+  list.textContent = "Loading products...";
+
+  const { data, error } = await client
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load products: " + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    list.textContent = "No products have been added yet.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(product => {
+    const row = document.createElement("div");
+    row.className = "product";
+
+    const img = document.createElement("img");
+    img.src = product.image_url || "";
+    img.alt = product.name;
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+    info.textContent =
+      product.name + " · ₦" + Number(product.price).toLocaleString("en-NG") +
+      " · Stock: " + product.stock + " · " +
+      (product.is_active ? "Active" : "Inactive");
+
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "DELETE";
+    remove.addEventListener("click", () => deleteProduct(product.id));
+
+    row.append(img, info, remove);
+    list.appendChild(row);
+  });
+}
+
+document.getElementById("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("saveBtn");
+  const file = document.getElementById("image").files[0];
+
+  if (!file) {
+    showMessage("message", "Please choose a product picture.");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("message", "Please choose an image file.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage("message", "Please choose an image smaller than 5 MB.");
+    return;
+  }
+
+  button.disabled = true;
+  showMessage("message", "Uploading product picture...");
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const imagePath = crypto.randomUUID() + "-" + safeName;
+
+    const { error: uploadError } = await client.storage
+      .from("product-images")
+      .upload(imagePath, file);
+
+    if (uploadError) throw uploadError;
+
+    const { data: imageData } = client.storage
+      .from("product-images")
+      .getPublicUrl(imagePath);
+
+    const { error: insertError } = await client
+      .from("products")
+      .insert({
+        name: document.getElementById("name").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        category: document.getElementById("category").value,
+        price: Number(document.getElementById("price").value),
+        stock: Number(document.getElementById("stock").value),
+        image_url: imageData.publicUrl,
+        is_active: true
+      });
+
+    if (insertError) throw insertError;
+
+    showMessage("message", "Product added successfully!");
+    document.getElementById("productForm").reset();
+    await loadProducts();
+
+  } catch (error) {
+    showMessage("message", "Could not save product: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function deleteProduct(id) {
+  if (!confirm("Delete this product from the store?")) return;
+
+  const { error } = await client
+    .from("products")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Could not delete product: " + error.message);
+    return;
+  }
+
+  await loadProducts();
+}
+
+checkAdmin();
+</script>
+</body>
+</html>
