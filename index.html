@@ -40,6 +40,14 @@
 <div class="modalback" id="modalback"><div class="modal"><button class="close" style="float:right" onclick="closeModal()">×</button><div class="eyebrow">DEMO CHECKOUT</div><h2>Almost there.</h2><p style="font-size:12px;color:#777">This is a storefront preview. Checkout is not connected to payments or delivery yet.</p><label style="font-size:11px">Your name</label><input placeholder="Full name"><label style="font-size:11px">Email address</label><input type="email" placeholder="you@example.com"><button class="primary checkout" onclick="closeModal();showToast('Demo only — checkout is not active yet.')">REVIEW DEMO ORDER</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+  "https://duibcnuazhdfsqsvwcqx.supabase.co",
+  "sb_publishable_D6yTrIic4YAM5C_TjfBZ3w_5pHvV8II"
+);
+</script>
 const products=[
 {id:1,name:'Essential Linen Shirt',cat:'Fashion',price:28500,img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85',tag:'BESTSELLER'},
 {id:2,name:'Everyday Leather Tote',cat:'Accessories',price:42000,img:'https://images.unsplash.com/photo-1548142813-c348350df52b?auto=format&fit=crop&w=700&q=85',tag:'NEW'},
@@ -60,14 +68,8 @@ function changeQty(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];updateCart()
 function openCart(){document.getElementById('cartback').style.display='block';updateCart()}function closeCart(){document.getElementById('cartback').style.display='none'}
 function checkout(){if(!Object.keys(cart).length){showToast('Your bag is empty.');return}closeCart();document.getElementById('modalback').style.display='grid'}function closeModal(){document.getElementById('modalback').style.display='none'}
 function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
-renderProducts();updateCart();
+updateCart();
+loadProducts();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-const supabaseClient = window.supabase.createClient(
-  "https://duibcnuazhdfsqsvwcqx.supabase.co",
-  "sb_publishable_D6yTrIic4YAM5C_TjfBZ3w_5pHvV8II"
-);
-</script>
 </body></html>
