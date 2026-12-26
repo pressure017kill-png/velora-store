@@ -39,8 +39,8 @@
 <div class="drawerback" id="cartback" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawerhead"><h2>Your shopping bag</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartitems"></div><div class="carttotal"><span>Subtotal</span><span id="subtotal">₦0</span></div><button class="primary checkout" onclick="checkout()">CONTINUE TO CHECKOUT</button><p class="notice">Demo checkout only. No payment will be collected and no order will be placed.</p></aside></div>
 <div class="modalback" id="modalback"><div class="modal"><button class="close" style="float:right" onclick="closeModal()">×</button><div class="eyebrow">DEMO CHECKOUT</div><h2>Almost there.</h2><p style="font-size:12px;color:#777">This is a storefront preview. Checkout is not connected to payments or delivery yet.</p><label style="font-size:11px">Your name</label><input placeholder="Full name"><label style="font-size:11px">Email address</label><input type="email" placeholder="you@example.com"><button class="primary checkout" onclick="closeModal();showToast('Demo only — checkout is not active yet.')">REVIEW DEMO ORDER</button></div></div>
 <div class="toast" id="toast"></div>
-<script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script 
+src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const supabaseClient = window.supabase.createClient(
