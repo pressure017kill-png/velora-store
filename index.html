@@ -37,7 +37,44 @@
 </main>
 <footer class="footer"><div><div class="logo">VELORA</div><p>SHOP THE EXTRAORDINARY.<br>A curated world of everyday essentials.</p></div><div><b style="font-size:11px;letter-spacing:1px">CUSTOMER CARE</b><p><a href="#shop">Shop all</a><br><a href="#categories">Categories</a><br><a href="mailto:hello@velora.example">Contact us</a></p></div><div><b style="font-size:11px;letter-spacing:1px">IMPORTANT</b><p>Demo storefront · Sample products<br>Prices and checkout are illustrative.</p></div><div><p>© 2026 VELORA. ALL RIGHTS RESERVED.</p></div></footer>
 <div class="drawerback" id="cartback" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawerhead"><h2>Your shopping bag</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartitems"></div><div class="carttotal"><span>Subtotal</span><span id="subtotal">₦0</span></div><button class="primary checkout" onclick="checkout()">CONTINUE TO CHECKOUT</button><p class="notice">Demo checkout only. No payment will be collected and no order will be placed.</p></aside></div>
-<div class="modalback" id="modalback"><div class="modal"><button class="close" style="float:right" onclick="closeModal()">×</button><div class="eyebrow">DEMO CHECKOUT</div><h2>Almost there.</h2><p style="font-size:12px;color:#777">This is a storefront preview. Checkout is not connected to payments or delivery yet.</p><label style="font-size:11px">Your name</label><input placeholder="Full name"><label style="font-size:11px">Email address</label><input type="email" placeholder="you@example.com"><button class="primary checkout" onclick="closeModal();showToast('Demo only — checkout is not active yet.')">REVIEW DEMO ORDER</button></div></div>
+<div class="modalback" id="modalback">
+  <div class="modal">
+    <button class="close" style="float:right" onclick="closeModal()">×</button>
+
+    <div class="eyebrow">VELORA CHECKOUT</div>
+    <h2>Complete your order.</h2>
+
+    <p style="font-size:12px;color:#777">
+      Enter your delivery details to continue.
+    </p>
+
+    <label>Your full name</label>
+    <input id="customerName" placeholder="Full name" required>
+
+    <label>Phone number</label>
+    <input id="customerPhone" type="tel" placeholder="08012345678" required>
+
+    <label>Email address</label>
+    <input id="customerEmail" type="email" placeholder="you@example.com">
+
+    <label>Delivery state</label>
+    <input id="deliveryState" placeholder="e.g. Abuja" required>
+
+    <label>Full delivery address</label>
+    <input id="deliveryAddress" placeholder="House number, street, area" required>
+
+    <div style="background:#f0eee7;padding:14px;margin:15px 0">
+      <strong>Estimated delivery</strong>
+      <p style="font-size:12px;color:#777">
+        2–5 business days after successful payment.
+      </p>
+    </div>
+
+    <button class="primary checkout" type="button" onclick="startPayment()">
+      CONTINUE TO PAYMENT
+    </button>
+  </div>
+</div><div class="modal"><button class="close" style="float:right" onclick="closeModal()">×</button><div class="eyebrow">DEMO CHECKOUT</div><h2>Almost there.</h2><p style="font-size:12px;color:#777">This is a storefront preview. Checkout is not connected to payments or delivery yet.</p><label style="font-size:11px">Your name</label><input placeholder="Full name"><label style="font-size:11px">Email address</label><input type="email" placeholder="you@example.com"><button class="primary checkout" onclick="closeModal();showToast('Demo only — checkout is not active yet.')">REVIEW DEMO ORDER</button></div></div>
 <div class="toast" id="toast"></div>
 <script 
 src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
