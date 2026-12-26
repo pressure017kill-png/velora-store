@@ -62,4 +62,12 @@ function checkout(){if(!Object.keys(cart).length){showToast('Your bag is empty.'
 function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
 renderProducts();updateCart();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+  "https://duibcnuazhdfsqsvwcqx.supabase.co",
+  "sb_publishable_D6yTrIic4YAM5C_TjfBZ3w_5pHvV8II"
+);
+</script>
 </body></html>
