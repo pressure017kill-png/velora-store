@@ -48,8 +48,8 @@ const supabaseClient = window.supabase.createClient(
   "sb_publishable_D6yTrIic4YAM5C_TjfBZ3w_5pHvV8II"
 );
 </script>
-const products=[
-{id:1,name:'Essential Linen Shirt',cat:'Fashion',price:28500,img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85',tag:'BESTSELLER'},
+let products=[
+{id:1,name:'Essential Linen Shirtlet products=[',cat:'Fashion',price:28500,img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=85',tag:'BESTSELLER'},
 {id:2,name:'Everyday Leather Tote',cat:'Accessories',price:42000,img:'https://images.unsplash.com/photo-1548142813-c348350df52b?auto=format&fit=crop&w=700&q=85',tag:'NEW'},
 {id:3,name:'Studio Wireless Headphones',cat:'Electronics',price:68500,img:'https://images.unsplash.com/photo-150 원?auto=format&fit=crop&w=700&q=85',tag:'EDITOR PICK'},
 {id:4,name:'Minimal Timepiece',cat:'Accessories',price:55000,img:'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=85',tag:''},
@@ -60,6 +60,31 @@ const products=[
 ];
 let filter='All',cart={};
 const naira=n=>'₦'+n.toLocaleString('en-NG');
+async function loadProducts(){
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('is_active', true);
+
+  if(error){
+    console.error('Products loading error:', error);
+    renderProducts();
+    return;
+  }
+
+  if(data && data.length > 0){
+    products = data.map(p => ({
+      id: p.id,
+      name: p.name,
+      cat: p.category,
+      price: Number(p.price),
+      img: p.image_url || '',
+      tag: ''
+    }));
+  }
+
+  renderProducts();
+}
 function renderProducts(){let q=document.getElementById('search').value.toLowerCase();let list=products.filter(p=>(filter==='All'||p.cat===filter)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById('products').innerHTML=list.map(p=>`<article class="product"><div class="product-image"><img src="${p.img}" alt="${p.name}" loading="lazy">${p.tag?`<span class="tag">${p.tag}</span>`:''}<button class="add" onclick="addToCart(${p.id})">ADD TO BAG +</button></div><div class="productinfo"><small>${p.cat}</small><h3>${p.name}</h3><div class="price">${naira(p.price)}</div></div></article>`).join('')||'<p class="empty">No products found. Try another search.</p>'}
 function setFilter(f){filter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.textContent.trim().toLowerCase()===(f==='Electronics'?'tech':f.toLowerCase())||(f==='All'&&b.textContent.trim()==='ALL')));document.getElementById('shop').scrollIntoView({behavior:'smooth'});renderProducts()}
 function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();showToast('Added to your bag.')}
