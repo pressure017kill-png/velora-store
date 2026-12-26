@@ -44,7 +44,15 @@ label{font-size:13px}
 <button id="loginBtn">LOG IN</button>
 <div id="loginMessage"></div>
 </section>
-
+<section id="resetPassword" class="card" style="display:none">
+  <h2>Set a New Password</h2>
+  <label>New password</label>
+  <input id="newPassword" type="password" minlength="8">
+  <label>Confirm new password</label>
+  <input id="confirmPassword" type="password" minlength="8">
+  <button id="updatePasswordBtn">UPDATE PASSWORD</button>
+  <div id="resetMessage"></div>
+</section>
 <section id="dashboard">
 <div class="card">
 <h2>Add a product</h2>
@@ -278,7 +286,37 @@ async function deleteProduct(id) {
 
   await loadProducts();
 }
+client.auth.onAuthStateChange(async (event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("resetPassword").style.display = "block";
+  }
+});
 
+document.getElementById("updatePasswordBtn").addEventListener("click", async () => {
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage("resetMessage", "Password must be at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage("resetMessage", "Passwords do not match.");
+    return;
+  }
+
+  const { error } = await client.auth.updateUser({ password });
+
+  if (error) {
+    showMessage("resetMessage", error.message);
+    return;
+  }
+
+  showMessage("resetMessage", "Password updated successfully! You can now log in.");
+});
 checkAdmin();
 </script>
 </body>
