@@ -42,6 +42,9 @@ label{font-size:13px}
 <label>Password</label>
 <input id="password" type="password" autocomplete="current-password">
 <button id="loginBtn">LOG IN</button>
+<p style="font-size:13px;margin-top:15px">
+  <a href="#" id="forgotPassword">Forgot Password?</a>
+</p>
 <div id="loginMessage"></div>
 </section>
 <section id="resetPassword" class="card" style="display:none">
@@ -141,7 +144,29 @@ async function checkAdmin() {
   logoutButton.style.display = "block";
   loadProducts();
 }
+document.getElementById("forgotPassword").addEventListener("click", async (event) => {
+  event.preventDefault();
 
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    showMessage("loginMessage", "Please enter your email address first.");
+    return;
+  }
+
+  showMessage("loginMessage", "Sending password reset email...");
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://velora-store-x6xu.vercel.app/admin.html"
+  });
+
+  if (error) {
+    showMessage("loginMessage", error.message);
+    return;
+  }
+
+  showMessage("loginMessage", "Password reset email sent. Check your inbox.");
+});
 document.getElementById("loginBtn").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
