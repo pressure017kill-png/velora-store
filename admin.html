@@ -312,7 +312,7 @@ async function deleteProduct(id) {
   await loadProducts();
 }
 client.auth.onAuthStateChange(async (event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
+  if (event === "PASSWORD_RECOVERY" && session) {
     document.getElementById("login").style.display = "none";
     document.getElementById("dashboard").style.display = "none";
     document.getElementById("resetPassword").style.display = "block";
