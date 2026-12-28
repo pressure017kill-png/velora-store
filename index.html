@@ -64,6 +64,120 @@
   width: 100%;
   margin-top: 16px;
 }
+
+.detailsback {
+  display: none !important;
+}
+
+.productpage {
+  display: none;
+  padding: 45px 6%;
+  background: var(--cream);
+}
+
+.productpage.active {
+  display: block;
+}
+
+.backshop {
+  border: 0;
+  background: none;
+  padding: 12px 0;
+  margin-bottom: 25px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.productlayout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 45px;
+  align-items: start;
+}
+
+.productmainimage {
+  width: 100%;
+  height: 540px;
+  object-fit: cover;
+  background: #eeece5;
+}
+
+.productdetails h2 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+  margin: 14px 0;
+}
+
+.productdetails .price {
+  font-size: 18px;
+  margin: 18px 0;
+}
+
+.productdescription {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 25px 0;
+}
+
+.productstock {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.productquantity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.productquantity button {
+  width: 36px;
+  height: 36px;
+  background: white;
+  border: 1px solid var(--line);
+}
+
+.productquantity span {
+  min-width: 20px;
+  text-align: center;
+}
+
+.productdetails .primary {
+  width: 100%;
+}
+
+.related {
+  margin-top: 75px;
+}
+
+.related h2 {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+}
+
+@media(max-width:700px) {
+  .productpage {
+    padding: 25px 4%;
+  }
+
+  .productlayout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .productmainimage {
+    height: 370px;
+  }
+
+  .productdetails h2 {
+    font-size: 30px;
+  }
+}
 </style>
 </head>
 <body>
@@ -87,6 +201,41 @@
 <section class="section" id="shop"><div class="sectionhead"><div><div class="eyebrow">THE COLLECTION</div><h2>Featured pieces</h2><div class="sub">Demo products and sample prices — ready to customize.</div></div></div>
 <div class="toolbar"><div class="filters" id="filters"><button class="filter active" onclick="setFilter('All')">ALL</button><button class="filter" onclick="setFilter('Fashion')">FASHION</button><button class="filter" onclick="setFilter('Electronics')">TECH</button><button class="filter" onclick="setFilter('Shoes')">SHOES</button><button class="filter" onclick="setFilter('Accessories')">ACCESSORIES</button><button class="filter" onclick="setFilter('Beauty')">BEAUTY</button><button class="filter" onclick="setFilter('Home')">HOME</button></div><input class="search" id="search" placeholder="Search products..." oninput="renderProducts()"></div>
 <div class="products" id="products"></div>
+<div class="productpage" id="productpage">
+  <button class="backshop" onclick="closeProductPage()">← BACK TO SHOP</button>
+
+  <div class="productlayout">
+    <div>
+      <img class="productmainimage" id="pageImage" alt="">
+    </div>
+
+    <div class="productdetails">
+      <div class="eyebrow" id="pageCategory"></div>
+      <h2 id="pageName"></h2>
+      <div class="price" id="pagePrice"></div>
+
+      <p class="productdescription" id="pageDescription"></p>
+
+      <p class="productstock" id="pageStock"></p>
+
+      <div class="productquantity">
+        <button onclick="changePageQty(-1)">−</button>
+        <span id="pageQty">1</span>
+        <button onclick="changePageQty(1)">+</button>
+      </div>
+
+      <button class="primary" id="pageAddButton">
+        ADD TO BAG
+      </button>
+    </div>
+  </div>
+
+  <section class="related">
+    <div class="eyebrow">COMPLETE YOUR COLLECTION</div>
+    <h2>You May Also Like</h2>
+    <div class="products" id="relatedProducts"></div>
+  </section>
+</div>
 </section>
 <section class="promo" id="story"><div><div class="eyebrow">THE VELORA STANDARD</div><h2>Less ordinary.<br>More considered.</h2><p>We believe good design belongs in everyday life.<br>Explore a little, find your next favourite.</p></div><button class="primary" onclick="document.getElementById('shop').scrollIntoView()">DISCOVER VELORA</button></section>
 </main>
@@ -130,18 +279,7 @@
     </button>
   </div>
 </div><div class="modal"><button class="close" style="float:right" onclick="closeModal()">×</button><div class="eyebrow">DEMO CHECKOUT</div><h2>Almost there.</h2><p style="font-size:12px;color:#777">This is a storefront preview. Checkout is not connected to payments or delivery yet.</p><label style="font-size:11px">Your name</label><input placeholder="Full name"><label style="font-size:11px">Email address</label><input type="email" placeholder="you@example.com"><button class="primary checkout" onclick="closeModal();showToast('Demo only — checkout is not active yet.')">REVIEW DEMO ORDER</button></div></div>
-<div class="detailsback" id="detailsback" onclick="if(event.target===this)closeDetails()">
-  <div class="detailsmodal">
-    <button class="close" onclick="closeDetails()">×</button>
-    <img id="detailsImage" alt="">
-    <div class="eyebrow">PRODUCT DETAILS</div>
-    <h2 id="detailsName"></h2>
-    <div id="detailsPrice" class="price"></div>
-    <p id="detailsDescription"></p>
-    <p id="detailsStock"></p>
-    <button class="primary" id="detailsAddButton">ADD TO BAG</button>
-  </div>
-</div>
+
 <div class="toast" id="toast"></div>
 <script 
 src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -194,32 +332,92 @@ async function loadProducts(){
 function renderProducts(){let q=document.getElementById('search').value.toLowerCase();let list=products.filter(p=>(filter==='All'||p.cat===filter)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById('products').innerHTML=list.map(p=>`<article class="product"><div class="product-image" onclick="openDetails('${p.id}')" style="cursor:pointer"><img src="${p.img}" alt="${p.name}" loading="lazy">${p.tag?`<span class="tag">${p.tag}</span>`:''}<button class="add" onclick="addToCart('${p.id}')">ADD TO BAG +</button></div><div class="productinfo"><small>${p.cat}</small><h3>${p.name}</h3><div class="price">${naira(p.price)}</div></div></article>`).join('')||'<p class="empty">No products found. Try another search.</p>'}
 function setFilter(f){filter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.textContent.trim().toLowerCase()===(f==='Electronics'?'tech':f.toLowerCase())||(f==='All'&&b.textContent.trim()==='ALL')));document.getElementById('shop').scrollIntoView({behavior:'smooth'});renderProducts()}
 function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();showToast('Added to your bag.')}
+let currentProduct = null;
+let pageQuantity = 1;
+
 function openDetails(id) {
   const p = products.find(x => x.id == id);
   if (!p) return;
 
-  document.getElementById('detailsImage').src = p.img || '';
-  document.getElementById('detailsImage').alt = p.name;
-  document.getElementById('detailsName').textContent = p.name;
-  document.getElementById('detailsPrice').textContent = naira(p.price);
-  document.getElementById('detailsDescription').textContent =
+  currentProduct = p;
+  pageQuantity = 1;
+
+  document.getElementById('pageImage').src = p.img || '';
+  document.getElementById('pageImage').alt = p.name;
+  document.getElementById('pageCategory').textContent = p.cat;
+  document.getElementById('pageName').textContent = p.name;
+  document.getElementById('pagePrice').textContent = naira(p.price);
+  document.getElementById('pageDescription').textContent =
     p.description || 'No description available yet.';
 
   const stock = Number(p.stock);
 
-  document.getElementById('detailsStock').textContent =
+  document.getElementById('pageStock').textContent =
     p.stock !== undefined && p.stock !== null
       ? (stock > 0 ? `In stock: ${stock}` : 'Currently out of stock')
       : 'Availability: Contact store';
 
-  document.getElementById('detailsAddButton').onclick = () => {
-    addToCart(p.id);
-    closeDetails();
+  document.getElementById('pageQty').textContent = pageQuantity;
+
+  document.getElementById('pageAddButton').onclick = () => {
+    if (p.stock !== undefined && p.stock !== null && Number(p.stock) <= 0) {
+      showToast('This product is currently out of stock.');
+      return;
+    }
+
+    cart[p.id] = (cart[p.id] || 0) + pageQuantity;
+    updateCart();
+    showToast('Added to your bag.');
   };
 
-  document.getElementById('detailsback').style.display = 'grid';
+  document.getElementById('products').style.display = 'none';
+  document.getElementById('productpage').classList.add('active');
+
+  renderRelatedProducts(p);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function changePageQty(amount) {
+  if (!currentProduct) return;
+
+  const stock = Number(currentProduct.stock);
+
+  if (amount > 0 && currentProduct.stock != null && pageQuantity >= stock) {
+    showToast('You have reached the available stock.');
+    return;
+  }
+
+  pageQuantity = Math.max(1, pageQuantity + amount);
+  document.getElementById('pageQty').textContent = pageQuantity;
 }
 
+function closeProductPage() {
+  document.getElementById('productpage').classList.remove('active');
+  document.getElementById('products').style.display = 'grid';
+  currentProduct = null;
+  window.scrollTo({ top: document.getElementById('shop').offsetTop, behavior: 'smooth' });
+}
+
+function renderRelatedProducts(product) {
+  const related = products
+    .filter(p => p.id != product.id && p.cat === product.cat)
+    .slice(0, 4);
+
+  document.getElementById('relatedProducts').innerHTML =
+    related.length
+      ? related.map(p => `
+        <article class="product">
+          <div class="product-image" onclick="openDetails('${p.id}')" style="cursor:pointer">
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+          </div>
+          <div class="productinfo">
+            <small>${p.cat}</small>
+            <h3>${p.name}</h3>
+            <div class="price">${naira(p.price)}</div>
+          </div>
+        </article>
+      `).join('')
+      : '<p class="empty">More products coming soon.</p>';
+}
 function closeDetails() {
   document.getElementById('detailsback').style.display = 'none';
 }
